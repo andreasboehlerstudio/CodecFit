@@ -1,0 +1,8 @@
+/work/
+/build/
+/.vs/
+*.user
+*.suo
+*.part
+Thumbs.db
+Desktop.ini

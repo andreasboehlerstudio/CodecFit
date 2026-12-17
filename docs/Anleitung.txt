@@ -1,0 +1,148 @@
+SpurCheck 1.1 für Windows
+==========================
+
+SpurCheck ist ein unabhängiges Hilfsprogramm für lokale Videodateien.
+Es ist kein Produkt von Firecore oder Apple.
+
+Erster Versuch
+--------------
+1. Öffne SpurCheck.exe. Wähle unter „Profil“ dein Modell.
+   Voreingestellt ist „Auto · Apple TV 4K“.
+2. Ziehe Videos ins Fenster. SpurCheck prüft die Hauptbildspur, jede
+   Tonspur und die eingebetteten Untertitel. Doppelklick zeigt Details.
+   Mit „30 s testen“ erstellst du auf Wunsch einen Ausschnitt der
+   markierten oder ersten geprüften Datei. Das geht auch bei Videos,
+   für die die Automatik keine Änderungen empfiehlt.
+3. „Ordner öffnen“ zeigt die fertige Datei mit dem Zusatz „ - Test“.
+   Standardmäßig legt SpurCheck den Unterordner „Infuse“ bei der
+   Originaldatei an. Über „Ändern …“ wählst du ein gemeinsames Ziel.
+4. Lege den Test in einem Ordner ab, auf den dein Apple TV zugreifen
+   kann. Spiele ihn direkt in Infuse auf dem Apple TV ab. Wenn du bereits
+   eine Netzwerkfreigabe verwendest, kannst du sie gleich als Ziel wählen.
+5. Stimmen Bild und Ton, klicke auf „Anpassen“. Die Zahl auf dem Button
+   nennt die Anzahl der ausstehenden Exporte. Hat die Automatik keine
+   Änderungen ermittelt, bleibt die Schaltfläche deaktiviert.
+
+Mit der Taste Entf entfernst du markierte Einträge aus der Liste.
+Ein Doppelklick zeigt Ergebnis, Dateipfad oder eine Fehlermeldung.
+Bei mehreren Zielordnern führt „Ordner öffnen“ zur letzten Ausgabe.
+Bei Namenskonflikten erhält der neue Film eine Nummer wie „(2)“.
+Die Originaldateien bleiben erhalten. Plane Platz für die Kopien ein.
+„Neu prüfen“ sowie ein Profilwechsel setzen die Exportliste zurück.
+
+Welches Profil passt?
+---------------------
+Auto · Apple TV 4K
+  Die Prüfung auf bekannte Probleme läuft direkt beim Hinzufügen.
+  Wenn keine Änderung nötig erscheint, wird die Datei übersprungen.
+  Bei unbekannten Formaten empfiehlt das Programm einen Wiedergabetest.
+  Es kodiert das Bild auch in diesen Fällen nicht auf Verdacht neu.
+
+  Dolby- und DTS-Spuren wie AC-3, E-AC-3, TrueHD und DTS-HD werden
+  einzeln in AAC-LC mit 48 kHz umgewandelt. Mono, Stereo, 5.1 und 7.1
+  behalten ihre Kanalzahl. Andere Kanalzahlen werden auf Stereo gemischt.
+  Atmos- und DTS:X-Objekte entfallen. Bestehende Spuren wie AAC, MP3
+  und FLAC bleiben unangetastet. 4K und HDR bleiben erhalten. Bei
+  erkannten HEVC-Dolby-Vision-Videos mit Profil 8 und geeigneter
+  Basisspur entfernt SpurCheck die Dolby-Vision-Daten aus der Kopie.
+  Die Basisspur wird dabei nicht neu kodiert.
+
+  Eine passende MP4 bleibt bei Ausgabe eine MP4. In den übrigen Fällen
+  wird MKV verwendet. Nur bei einer Änderung oder auf Wunsch beim
+  30-Sekunden-Test legt SpurCheck eine neue Datei an.
+
+Auto · Apple TV HD
+  Für Apple TV HD gelten dieselben Tonregeln. Das Bild wird auf H.264
+  bis Full HD in SDR umgestellt, wenn Auflösung, HDR oder Bildrate
+  über den vorgesehenen HD-Grenzen liegen. Das betrifft auch
+  HEVC-Videos mit mehr als 30 Bildern pro Sekunde.
+
+Manuelle Profile
+----------------
+Die folgenden beiden Profile exportieren alle ausgewählten Dateien.
+Sie eignen sich zum gezielten Ausprobieren bei Wiedergabeproblemen.
+
+MP4 · Full HD
+  H.264 in 8 Bit und 4:2:0 bis 1920 × 1080 und 60 Bilder pro Sekunde.
+  Passende H.264-Videos übernimmt SpurCheck ohne neue Bildkodierung.
+  Andere Videos kodiert es mit libx264 bei CRF 19, Preset fast. Das kann
+  länger dauern und Bildqualität kosten. HDR mit PQ oder HLG wird auf
+  SDR abgebildet. Der Farbeindruck kann sich dabei ändern. Gängige
+  Textuntertitel werden nach MP4 Timed Text konvertiert. Layout und
+  Formatierung können sich ändern. Bilduntertitel wie PGS entfallen.
+
+MKV · Stereo
+  Sinnvoll, wenn das Bild schon zu deinem Apple TV und Infuse Free passt
+  und nur der Ton Probleme bereitet. Die erste echte Bildspur bleibt
+  unverändert, auch bei 4K. Das ist meist schneller. Es bleiben auch
+  Eigenschaften erhalten, mit denen das Zielgerät Probleme haben könnte.
+  Häufige Text- und Bilduntertitel wie SRT, ASS, PGS und DVD-Untertitel
+  werden unterstützt. Bei MKV-Quellen übernimmt das Programm auch
+  eingebettete Anhänge wie Schriften in die neue MKV.
+
+Ton und Untertitel der manuellen Profile
+  Alle erkannten Tonspuren gehen als AAC-LC-Stereo in die neue Datei.
+  Vorhandenes geeignetes AAC-Stereo wird kopiert. Für neue Tonspuren
+  gelten 48 kHz und 192 kbit/s. Surround und Atmos entfallen. Bei stummen
+  Quellen bleibt die Ausgabe stumm. Externe Untertitel kopiert das
+  Programm nicht. Falls nötig, lege eine SRT-Datei mit dem gleichen
+  Basisnamen wie das Ergebnis in den Zielordner.
+
+Grenzen
+-------
+SpurCheck prüft Metadaten und liest die exportierte Datei zur Kontrolle
+erneut ein. Es hat keine Verbindung zu deinem Apple TV. Die Prüfung
+allein kann weder die Wiedergabe noch die Vollständigkeit jeder Datei
+garantieren. Teste unklare Formate direkt in der Infuse-App.
+
+Die Unterstützung hängt von der Datei, der FFmpeg-Version, der Infuse-
+Version, dem Wiedergabeweg und dem Apple-TV-Modell ab. DRM-geschützte
+Downloads, komplette Disc-Menüs und bestimmte Dolby-Vision-Profile
+werden nicht unterstützt. Beschädigte Dateien oder fehlende Zeitstempel
+können Fehler verursachen. Pro-Funktionen wie AirPlay in Infuse werden
+durch den Konverter nicht freigeschaltet. Er richtet keine Freigaben ein.
+
+Über das Programm
+-----------------
+Mit „Über“ öffnest du die Angaben zur Entwicklung und zur Version.
+„Buy me a coffee“ öffnet die freiwillige Unterstützung per PayPal.Me im
+Standardbrowser. Das Programm selbst löst keine Zahlung aus.
+
+HandBrake-Vorlage
+-----------------
+1. Öffne in HandBrake das Menü „Voreinstellungen“ (Presets).
+2. Wähle die Importfunktion und öffne SpurCheck-HandBrake.json.
+3. Wähle „SpurCheck - Infuse Free MKV 1080p60“ in deinen eigenen Voreinstellungen.
+4. Öffne ein Video und prüfe vor dem Start die ausgewählten Tonspuren,
+   Untertitel und den Zielpfad.
+
+Die Vorlage erzeugt MKV mit H.264 bis 1080p60, RF 19 und SDR BT.709.
+AAC, MP3 und FLAC werden nach Möglichkeit unverändert durchgereicht.
+Andere Tonspuren werden zu AAC mit bis zu 5.1 Kanälen. Die Vorlage
+wurde mit HandBrakeCLI 1.11.2 unter Windows geprüft.
+
+HandBrake kodiert das Bild bei jedem Export neu. Nutze SpurCheck,
+wenn die Bilddaten unverändert bleiben sollen.
+
+Technik und Quellcode
+---------------------
+SpurCheck benötigt Windows mit .NET Framework 4.8 sowie FFmpeg und
+FFprobe. Getestet mit FFmpeg 8.1.1 Full Build, libx264 und zscale.
+Das Programm sucht beide Werkzeuge in %LOCALAPPDATA%\ffmpeg\ffmpeg-*\bin
+und im Windows-Suchpfad PATH. Im Fenster „Hilfe“ steht der erkannte
+Pfad. Die Umwandlung erfolgt lokal. Es werden keine Videos hochgeladen.
+
+App.cs enthält die Oberfläche. Engine.cs enthält die Profilregeln.
+Zum Ändern der Vorlage die Dateien entpacken und im Ordner src in
+einer PowerShell auf einem 64-Bit-Windows den folgenden Befehl ausführen.
+
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /optimize+ /target:winexe /r:System.Web.Extensions.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /win32manifest:app.manifest /win32icon:film.ico /out:SpurCheck.exe App.cs Engine.cs
+
+Weitere Informationen
+----------------------
+https://community.firecore.com/t/infuse-free-version-bluray-mkv-mp4-capability/59034
+https://firecore.com/infuse
+https://support.firecore.com/hc/de/articles/215090977-Streaming-von-einem-Mac-PC-oder-NAS
+https://support.apple.com/de-de/111928
+https://ffmpeg.org/download.html
+https://handbrake.fr/docs/en/latest/introduction/about.html
