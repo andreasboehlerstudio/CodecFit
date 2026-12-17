@@ -5,7 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using SpurCheck;
+using CodecFit;
 
 internal static class VerifyAuto
 {
@@ -48,6 +48,82 @@ internal static class VerifyAuto
         }
     }
 
+    // Vergleiche die Inhalte, unabhängig von Abständen, Trennzeichen und Großschreibung.
+    static string Key(string value)
+    {
+        return new string((value ?? "").Where(Char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+    }
+
+    static bool LanguageMatches(string display, string code)
+    {
+        var key = Key(display);
+        switch (code)
+        {
+            case "deu": return key == "DE" || key == "DEU" || key == "GER" || key.Contains("DEUTSCH") || key.Contains("GERMAN");
+            case "eng": return key == "EN" || key == "ENG" || key.Contains("ENGLIS");
+            case "fra": return key == "FR" || key == "FRA" || key == "FRE" || key.Contains("FRANZ") || key.Contains("FRENCH");
+            default: return false;
+        }
+    }
+
+    static string[] FixtureLanguages(string path)
+    {
+        switch (Path.GetFileName(path))
+        {
+            case "Bär & Löwe [DE].mkv": return new[] { "eng", "deu" };
+            case "AVC-DTS-AC3-FLAC.mkv": return new[] { "eng", "deu", "fra" };
+            case "UHD-HDR10-AC3-AAC.mkv": return new[] { "deu", "eng" };
+            default: return new string[0];
+        }
+    }
+
+    static void CheckMetadata(Plan plan, Media input, string source)
+    {
+        string container = Key(plan.ContainerLabel);
+        bool mp4 = Path.GetExtension(source).Equals(".mp4",StringComparison.OrdinalIgnoreCase);
+        Check(mp4 ? container.Contains("MP4") || container.Contains("MPEG4")
+                  : container.Contains("MKV") || container.Contains("MATROSKA"), "Falscher Eingabecontainer: " + plan.ContainerLabel);
+        var picture = input.Picture();
+        string video = Key(plan.VideoLabel);
+        string format = Key(plan.VideoFormat);
+        Check(picture.codec_name == "hevc" ? video.Contains("HEVC") || video.Contains("H265")
+                                           : video.Contains("H264") || video.Contains("AVC"), "Bildcodec fehlt: " + plan.VideoLabel);
+        Check(format.Contains(picture.width.ToString()) && format.Contains(picture.height.ToString()),
+            "Eingabeauflösung fehlt: " + plan.VideoFormat);
+        if (picture.width == 3840)
+        {
+            // Auch im HD-Profil muss die Vorschau das 4K-Original beschreiben.
+            Check(video.Contains("MAIN10") && format.Contains("HDR") && format.Contains("24"),
+                "HEVC Main 10, HDR oder Bildrate der UHD-Quelle fehlt");
+            Check(!String.IsNullOrWhiteSpace(Convert.ToString(plan.VideoDetails)), "Videodetails der UHD-Quelle fehlen");
+        }
+        var audio = input.streams.Where(t=>t.codec_type == "audio").ToArray();
+        var languages = FixtureLanguages(source);
+        Check(plan.AudioInfo != null && plan.AudioInfo.Length == audio.Length, "Unvollständige Tonspurvorschau");
+        if (languages.Length > 0) Check(audio.Length == languages.Length, "Mehrsprachige Testquelle unvollständig");
+        for (int i=0; i<audio.Length; i++)
+        {
+            var item = plan.AudioInfo[i];
+            var track = audio[i];
+            string label = "Tonspur " + (i+1) + " ";
+            if (languages.Length > 0)
+                Check(LanguageMatches(item.Language,languages[i]), label + "unerwartete Sprache: " + item.Language);
+            string codec = Key(item.Codec);
+            string expected = Key(track.codec_name);
+            Check(codec.Contains(expected) && !(expected == "AC3" && codec.Contains("EAC3")),
+                label + "Eingabecodec " + track.codec_name + " fehlt: " + item.Codec);
+            string layout = Key(item.Layout);
+            Check(track.channels == 6 ? layout.Contains("51") : track.channels == 2 ? layout.Contains("STEREO") || layout == "20"
+                  : layout.Contains("MONO") || layout == "10", label + "falsche Kanalbelegung: " + item.Layout);
+            bool convert = track.codec_name == "ac3" || track.codec_name == "eac3" || track.codec_name == "dts";
+            string action = Key(item.ActionText);
+            Check(item.Copy == !convert && plan.CopyAudio[i] == item.Copy, label + "falsche Kopierentscheidung");
+            Check(convert ? action.Contains("AAC") && (track.channels != 6 || action.Contains("51"))
+                          : action.Contains("UNVERÄNDERT") || action.Contains("KOPIER"),
+                label + "unpassende Aktion: " + item.ActionText);
+        }
+    }
+
     static void Test(string rel, Profile profile, bool skip, bool changeVideo)
     {
         cases++;
@@ -61,6 +137,8 @@ internal static class VerifyAuto
             Console.WriteLine("  " + plan.Summary);
             Check(!String.IsNullOrWhiteSpace(plan.Summary) && !String.IsNullOrWhiteSpace(plan.Explanation), "Prüfergebnis fehlt");
             Check(plan.Skip == skip, "Unerwarteter Plan: " + plan.Explanation);
+            var a = engine.Inspect(source);
+            CheckMetadata(plan,a,source);
             Check(!Directory.Exists(dest), "Prüfung erzeugte Zielordner");
             var result = engine.Export(source,dest,profile,false,(s,n) => {});
             Check(result.Skipped == skip, "Export widerspricht Planung");
@@ -77,7 +155,6 @@ internal static class VerifyAuto
             Check(String.Equals(Path.GetDirectoryName(Path.GetFullPath(output)), dest, StringComparison.OrdinalIgnoreCase), "Falsches Ziel");
             Check(Directory.GetFiles(dest).Length == 1, "Zusätzliche Datei nach der Umwandlung");
             Check(String.Equals(Path.GetExtension(source),Path.GetExtension(output),StringComparison.OrdinalIgnoreCase), "Unnötiger Containerwechsel");
-            var a = engine.Inspect(source);
             var b = engine.Inspect(output);
             var va = a.Picture();
             var vb = b.Picture();
@@ -98,6 +175,13 @@ internal static class VerifyAuto
             var audioA = a.streams.Where(t=>t.codec_type == "audio").ToArray();
             var audioB = b.streams.Where(t=>t.codec_type == "audio").ToArray();
             Check(audioA.Length == audioB.Length, "Unterschiedliche Anzahl von Tonspuren");
+            var languages = FixtureLanguages(source);
+            if (languages.Length > 0)
+            {
+                var tags = audioB.Select(t => t.tags == null ? "" : t.tags.language).ToArray();
+                Check(tags.SequenceEqual(languages,StringComparer.OrdinalIgnoreCase),
+                    "Sprachkennzeichnung oder Reihenfolge nach dem Export verändert: " + String.Join(", ", tags));
+            }
             for (int i=0; i<audioA.Length; i++)
             {
                 string codec = audioA[i].codec_name;

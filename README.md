@@ -1,36 +1,47 @@
-# SpurCheck
+# CodecFit v1.2.0
 
-SpurCheck prüft lokale Videos für **Infuse Free auf dem Apple TV**. Unter Windows zeigt die App vor dem Export, was sich an jeder Spur ändern würde. Bei einem 4K-Film mit deutschem Dolby-Ton und englischem AAC-Ton kann sie zum Beispiel nur die deutsche Spur in AAC umwandeln. Das Bild und der englische Ton bleiben unverändert.
+CodecFit prüft unter Windows, welche Spuren deiner Videos für **Infuse Free auf dem Apple TV** angepasst werden sollten. Bei einem 4K-Film mit deutschem Dolby-Ton und englischem AAC-Ton kann CodecFit beispielsweise nur die deutsche Tonspur in AAC umwandeln. Das 4K-Bild und der englische Ton bleiben unverändert. Passt die gesamte Datei voraussichtlich schon, legt die Automatik keine Kopie an.
 
-[Windows-App herunterladen](https://github.com/andreasboehlerstudio/SpurCheck/releases/latest/download/SpurCheck.exe) · [HandBrake-Vorlage](https://github.com/andreasboehlerstudio/SpurCheck/releases/latest/download/SpurCheck-HandBrake.json) · [Abspieltest](samples/Abspieltest.mp4) · [Anleitung](docs/Anleitung.txt)
+[Windows-App herunterladen](https://github.com/andreasboehlerstudio/CodecFit/releases/latest/download/CodecFit.exe) · [HandBrake-Vorlage](presets/CodecFit-HandBrake.json) · [Abspieltest](samples/Abspieltest.mp4) · [Anleitung](docs/Anleitung.txt)
 
-![Vier Beispielvideos mit unterschiedlichen Prüfergebnissen](docs/SpurCheck.png)
+Für die Downloads brauchst du Zugriff auf das private GitHub-Repository [andreasboehlerstudio/CodecFit](https://github.com/andreasboehlerstudio/CodecFit).
+
+![CodecFit mit Profilauswahl links, Eingabeprofil rechts und der Warteschlange unten](docs/CodecFit.png)
 
 ## Ein Video prüfen
 
-1. Starte die App unter Windows mit .NET Framework 4.8 und [FFmpeg samt FFprobe](https://ffmpeg.org/download.html). Getestet mit FFmpeg 8.1.1 Full Build. Die EXE ist nicht digital signiert.
-2. Wähle **Auto · Apple TV 4K** oder **Auto · Apple TV HD**. Ziehe eine oder mehrere Dateien ins Fenster.
-3. Öffne das Prüfergebnis per Doppelklick. Bei einer unsicheren Einschätzung kannst du mit **30 s testen** einen kurzen Ausschnitt erstellen und direkt in Infuse abspielen.
-4. **Anpassen** verarbeitet die Dateien, für die die Automatik Änderungen empfiehlt. Standardmäßig liegt die neue Datei im Unterordner `Infuse` neben dem Original. Du kannst auch einen eigenen Zielordner wählen.
+Du brauchst Windows mit .NET Framework 4.8 und [FFmpeg samt FFprobe](https://ffmpeg.org/download.html). CodecFit wurde mit FFmpeg 8.1.1 Full Build getestet. Die EXE ist nicht digital signiert.
 
-Die Automatik überspringt Dateien ohne erkannten Änderungsbedarf. Originale bleiben erhalten. Die Prüfung wertet Metadaten aus und kommuniziert nicht mit deinem Apple TV. Gerät, Infuse-Version und die verwendete Quelle können das Ergebnis beeinflussen.
+1. Öffne `CodecFit.exe`. Wähle in der dunklen Seitenleiste unter **Automatisch** dein Modell, **Apple TV 4K** oder **Apple TV HD**.
+2. Klicke in der **Übersicht** bei der Filmillustration auf **Videos wählen** oder ziehe Dateien ins Fenster. Die Prüfung beginnt automatisch.
+3. Markiere ein Video in der **Warteschlange**. Rechts siehst du das **Eingabeprofil** mit Container, Videocodec, Profil, Auflösung und Bildrate. Unter **Zielordner** kannst du den Speicherort ändern. Standardmäßig speichert CodecFit die Ausgabe im Unterordner `Infuse` neben dem Original.
+4. Bei einer unsicheren Einschätzung erstellst du mit **30 s testen** einen Ausschnitt. Spiele ihn direkt in Infuse auf dem Apple TV ab.
+5. Klicke auf **Anpassen**, um alle empfohlenen Änderungen auszuführen. Die Originaldateien bleiben erhalten.
+
+Mit **Neu prüfen** startest du die Analyse erneut. **Liste leeren** entfernt die Einträge aus der Warteschlange. CodecFit liest die Metadaten der Dateien lokal aus. Die tatsächliche Wiedergabe hängt auch vom Gerät, der Infuse-Version und dem Wiedergabeweg ab.
+
+## Mehrere Tonspuren
+
+Über **Alle Spurdetails** oder per Doppelklick öffnest du die vollständige Liste. Für jede Tonspur stehen die erkannte Sprache, Codec und Kanalbelegung neben der geplanten Ausgabe. Falls die Quelle sie enthält, siehst du auch Titel, Abtastrate, Bitrate und die Markierung der Standardspur. Die Tonspuren bleiben in ihrer ursprünglichen Reihenfolge einzeln auswählbar.
+
+![Beispiel mit drei Tonspuren und den geplanten Änderungen](docs/Tonspuren.png)
 
 ## Was die Profile tun
 
 | Profil | Bild | Ton |
 |---|---|---|
-| Auto · Apple TV 4K | Kopiert die Bildspur. Bei geeignetem Dolby-Vision-Profil 8 wird nur die kompatible Basisspur übernommen. | Konvertiert Dolby und DTS in AAC. Mono, Stereo, 5.1 und 7.1 behalten ihre Kanalzahl. |
-| Auto · Apple TV HD | Passt bei Bedarf Auflösung, Bildrate und HDR an die HD-Ausgabe an. | Wie bei Auto · Apple TV 4K. |
+| Apple TV 4K | Kopiert die Bildspur. Bei geeignetem Dolby-Vision-Profil 8 wird nur die kompatible Basisspur übernommen. | Konvertiert Dolby und DTS in AAC. Mono, Stereo, 5.1 und 7.1 behalten ihre Kanalzahl. |
+| Apple TV HD | Passt bei Bedarf Auflösung, Bildrate und HDR an die HD-Ausgabe an. | Wie bei Apple TV 4K. |
 | MKV · Stereo | Übernimmt das Originalbild und gibt alle Dateien als MKV aus. | AAC-Stereo |
 | MP4 · Full HD | Gibt alle Dateien in H.264 bis 1080p60 in SDR aus. Kopiert geeignete H.264-Spuren. | AAC-Stereo |
 
-Die manuellen Profile dienen als Ausweichmöglichkeit. Bei einer neuen Tonkodierung entfallen objektbasierte Informationen wie Dolby Atmos. Nicht alle Dolby-Vision-Profile, Untertitelformate oder geschützten Inhalte lassen sich umwandeln.
+Die beiden Profile unter **Manuell** exportieren alle Dateien in der Warteschlange. Bei einer neuen Tonkodierung entfallen objektbasierte Informationen wie Dolby Atmos. Bestimmte Dolby-Vision-Profile, Untertitelformate und geschützte Inhalte lassen sich nicht umwandeln.
 
 [Firecore erklärt die Dolby- und DTS-Einschränkung](https://community.firecore.com/t/infuse-free-version-bluray-mkv-mp4-capability/59034). Hinweise zu unterstützten Funktionen stehen in der [Infuse-Übersicht](https://firecore.com/infuse).
 
 ## HandBrake
 
-Über das Menü **Voreinstellungen → Importieren** die Datei [SpurCheck-HandBrake.json](presets/SpurCheck-HandBrake.json) öffnen. Das Profil **SpurCheck - Infuse Free MKV 1080p60** erstellt MKV mit H.264, RF 19 und SDR BT.709. AAC, MP3 und FLAC werden nach Möglichkeit kopiert, andere Tonspuren in AAC mit bis zu 5.1 Kanälen umgewandelt.
+Importiere [CodecFit-HandBrake.json](presets/CodecFit-HandBrake.json) über **Voreinstellungen → Importieren**. Wähle anschließend **CodecFit - Infuse Free MKV 1080p60**. Das Profil erstellt MKV mit H.264, RF 19 und SDR BT.709. AAC, MP3 und FLAC werden nach Möglichkeit kopiert, andere Tonspuren in AAC mit bis zu 5.1 Kanälen umgewandelt.
 
 [HandBrake kodiert die Videospur immer neu](https://handbrake.fr/docs/en/latest/introduction/about.html). Verwende für die reine Tonumwandlung das automatische Profil der Windows-App.
 
@@ -43,6 +54,8 @@ Im Projektordner unter Windows mit 64-Bit-.NET-Framework und PowerShell ausführ
 .\build.ps1 -Test
 ```
 
-Die App liegt anschließend in `build\SpurCheck.exe`. Die Tests benötigen FFmpeg und FFprobe im Suchpfad. Sie erzeugen kurze, synthetische Videos in `work`, vergleichen die Prüfsummen kopierter Spuren, prüfen die Profilwahl und testen den Abbruch eines Exports. Der Ordner `work` ist für temporäre Dateien reserviert.
+Das Skript [build.ps1](build.ps1) bindet die Filmillustration `src/Cinema.jpg` in `build\CodecFit.exe` ein. Die zweite Befehlszeile erstellt die App erneut und führt zusätzlich die Tests aus. Sie benötigen FFmpeg und FFprobe im Suchpfad. Die Tests erzeugen kurze Videos in `work`, vergleichen die Prüfsummen kopierter Spuren, prüfen die Profilwahl und testen den Abbruch eines Exports.
 
-Die Schaltfläche **Über** zeigt die Projektinformationen. Über **[Buy me a coffee](https://paypal.me/andyboehler)** kannst du die Weiterentwicklung freiwillig unterstützen. SpurCheck ist ein unabhängiges Projekt.
+## Hilfe und Projekt
+
+In der Seitenleiste findest du unter **Hilfe** die Bedienhinweise und den erkannten FFmpeg-Pfad. **Über CodecFit** zeigt Version und Projektinformationen. Über **[Buy me a coffee](https://paypal.me/andyboehler)** kannst du die Weiterentwicklung freiwillig unterstützen. CodecFit ist ein unabhängiges Projekt von Andreas Böhler.

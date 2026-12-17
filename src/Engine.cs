@@ -5,10 +5,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace SpurCheck
+namespace CodecFit
 {
     // FFprobe liefert die Feldnamen in dieser Schreibweise.
     public class SideInfo
@@ -21,9 +22,16 @@ namespace SpurCheck
     public class Flags
     {
         public int attached_pic { get; set; }
+        public int @default { get; set; }
     }
 
-    public class TrackTags { public string language { get; set; } }
+    public class TrackTags
+    {
+        public string language { get; set; }
+        public string title { get; set; }
+        public string handler_name { get; set; }
+        public string BPS { get; set; }
+    }
 
     public class Track
     {
@@ -35,6 +43,7 @@ namespace SpurCheck
         public int width { get; set; }
         public int height { get; set; }
         public string pix_fmt { get; set; }
+        public string bits_per_raw_sample { get; set; }
         public string field_order { get; set; }
         public string color_transfer { get; set; }
         public string color_space { get; set; }
@@ -42,6 +51,7 @@ namespace SpurCheck
         public string avg_frame_rate { get; set; }
         public string r_frame_rate { get; set; }
         public int channels { get; set; }
+        public string channel_layout { get; set; }
         public string sample_rate { get; set; }
         public string bit_rate { get; set; }
         public Flags disposition { get; set; }
@@ -86,7 +96,13 @@ namespace SpurCheck
         }
     }
 
-    public class FormatInfo { public string duration { get; set; } public string format_name { get; set; } }
+    public class FormatTags { public string major_brand { get; set; } }
+    public class FormatInfo
+    {
+        public string duration { get; set; }
+        public string format_name { get; set; }
+        public FormatTags tags { get; set; }
+    }
     public class Media
     {
         public Track[] streams { get; set; }
@@ -115,6 +131,159 @@ namespace SpurCheck
 
     public enum Profile { Auto, AutoHD, Keep, Compatible }
 
+    public class AudioInfo
+    {
+        public string Language, Codec, Layout, Title, Extras, ActionText;
+        public bool Copy;
+    }
+
+    // Diese Bezeichnungen beschreiben die Quelle, unabhängig vom gewählten Zielprofil.
+    internal static class SourceLabels
+    {
+        static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+
+        internal static string Container(FormatInfo format, string file)
+        {
+            string ext = Path.GetExtension(file).ToLowerInvariant();
+            string brand = format == null || format.tags == null ? "" : (format.tags.major_brand ?? "").Trim().ToLowerInvariant();
+            string name = format == null ? "" : (format.format_name ?? "").Split(',')[0];
+            switch (name) {
+                case "matroska": return ext == ".webm" ? "WebM" : "MKV";
+                case "webm": return "WebM";
+                case "mov": case "mp4":
+                    if (brand == "qt" || (brand == "" && ext == ".mov")) return "MOV";
+                    if (brand.StartsWith("3gp") || ext == ".3gp") return "3GP";
+                    if (brand.StartsWith("3g2") || ext == ".3g2") return "3G2";
+                    return ext == ".m4v" ? "M4V" : "MP4";
+                case "mpegts": return ext == ".m2ts" ? "M2TS" : "MPEG-TS";
+                case "mpeg": return "MPEG-PS";
+                case "asf": return ext == ".wmv" ? "WMV" : "ASF";
+                case "": return "Unbekannt";
+                default: return name.ToUpperInvariant();
+            }
+        }
+
+        internal static string Codec(Track t)
+        {
+            string profile = (t.profile ?? "").Trim();
+            if (profile == "unknown") profile = "";
+            string codec = (t.codec_name ?? "").ToUpperInvariant();
+            switch (t.codec_name) {
+                case "h264": codec = "H.264"; break;
+                case "mpeg4": codec = "MPEG-4"; break;
+                case "mpeg2video": codec = "MPEG-2"; break;
+                case "mpeg1video": codec = "MPEG-1"; break;
+                case "prores": codec = "ProRes"; break;
+                case "aac": case "aac_latm":
+                    if (profile == "") return "AAC";
+                    return profile.Contains("AAC") ? profile : "AAC-" + profile;
+                case "ac3": return "AC-3";
+                case "eac3": return "E-AC-3";
+                case "ac4": return "AC-4";
+                case "dts": case "dca": return profile.StartsWith("DTS") ? profile : "DTS";
+                case "truehd": return "TrueHD";
+                case "opus": return "Opus";
+                case "vorbis": return "Vorbis";
+            }
+            if (codec == "") return "Unbekannt";
+            return t.codec_type == "video" && profile != "" ? codec + " · " + profile : codec.Replace('_', ' ');
+        }
+
+        internal static string VideoFormat(Track v, double fps, SideInfo dv)
+        {
+            var items = new List<string> { v.width + " × " + v.height };
+            if (fps > 0) items.Add(fps.ToString("0.###", German) + " fps");
+            if (dv != null) items.Add("Dolby Vision " + dv.dv_profile);
+            else if (v.color_transfer == "arib-std-b67") items.Add("HLG");
+            else if (v.color_transfer == "smpte2084") {
+                bool mastering = (v.side_data_list ?? new SideInfo[0]).Any(s => s.side_data_type == "Mastering display metadata");
+                items.Add(mastering && v.color_primaries == "bt2020" && v.pix_fmt == "yuv420p10le" ? "HDR10" : "HDR (PQ)");
+            }
+            else if (new[] { "bt709", "smpte170m", "smpte240m", "bt470bg", "bt470m", "iec61966-2-1",
+                             "bt2020-10", "bt2020-12" }.Contains(v.color_transfer)) items.Add("SDR");
+            return String.Join(" · ", items);
+        }
+
+        internal static string VideoDetails(Track v, double seconds)
+        {
+            var items = new List<string>();
+            string pixels = v.pix_fmt ?? "";
+            var planar = Regex.Match(pixels, @"^yuva?j?(4[124][0124])p(?:(\d+)(?:le|be))?$");
+            int depth;
+            if (!int.TryParse(v.bits_per_raw_sample, out depth) && planar.Success)
+                depth = planar.Groups[2].Success ? int.Parse(planar.Groups[2].Value) : 8;
+            if (depth > 0) items.Add(depth + " Bit");
+            if (planar.Success) items.Add(String.Join(":", planar.Groups[1].Value.ToCharArray()));
+            else if (pixels != "") items.Add(pixels);
+            if (v.level > 0 && (v.codec_name == "hevc" || v.codec_name == "h264")) {
+                double level = v.level / (v.codec_name == "hevc" ? 30.0 : 10.0);
+                items.Add("Level " + level.ToString("0.0", CultureInfo.InvariantCulture));
+            }
+            if (v.Interlaced()) items.Add("Zeilensprung");
+            if (v.color_primaries == "bt2020") items.Add("BT.2020");
+            if (v.color_primaries == "bt709") items.Add("BT.709");
+            if (seconds > 0 && seconds < TimeSpan.MaxValue.TotalSeconds - 1) {
+                var duration = TimeSpan.FromSeconds(Math.Round(seconds));
+                items.Add(((int)duration.TotalHours).ToString("00") + duration.ToString(@"\:mm\:ss"));
+            }
+            return String.Join(" · ", items);
+        }
+
+        static string Language(string language)
+        {
+            string code = (language ?? "").Trim().ToLowerInvariant();
+            switch (code.Split('-', '_')[0]) {
+                case "": case "und": return "Unbekannt";
+                case "de": case "deu": case "ger": return "Deutsch";
+                case "en": case "eng": return "Englisch";
+                case "fr": case "fra": case "fre": return "Französisch";
+                case "es": case "spa": return "Spanisch";
+                case "it": case "ita": return "Italienisch";
+                case "pt": case "por": return "Portugiesisch";
+                case "nl": case "nld": case "dut": return "Niederländisch";
+                case "pl": case "pol": return "Polnisch";
+                case "tr": case "tur": return "Türkisch";
+                case "ru": case "rus": return "Russisch";
+                case "zh": case "zho": case "chi": return "Chinesisch";
+                case "ja": case "jpn": return "Japanisch";
+                case "ko": case "kor": return "Koreanisch";
+                default: return code.ToUpperInvariant();
+            }
+        }
+
+        static string Layout(Track t)
+        {
+            string layout = t.channel_layout ?? "";
+            if (layout == "mono" || t.channels == 1) return "Mono";
+            if (layout == "stereo" || t.channels == 2) return "Stereo";
+            if (layout == "5.1(side)") return "5.1";
+            if (layout != "" && layout != "unknown") return layout;
+            return t.channels > 0 ? t.channels + " Kanäle" : "Unbekannt";
+        }
+
+        internal static AudioInfo Audio(Track t, bool copy, string target)
+        {
+            var tags = t.tags ?? new TrackTags();
+            string title = tags.title;
+            if (String.IsNullOrWhiteSpace(title) && tags.handler_name != "SoundHandler")
+                title = tags.handler_name;
+            var extras = new List<string>();
+            int hz;
+            long bps;
+            if (int.TryParse(t.sample_rate, out hz) && hz > 0)
+                extras.Add((hz / 1000.0).ToString("0.###", German) + " kHz");
+            if (long.TryParse(t.bit_rate ?? tags.BPS, out bps) && bps > 0)
+                extras.Add((bps / 1000.0).ToString("0", German) + " kbit/s");
+            if (t.disposition != null && t.disposition.@default == 1) extras.Add("Standard");
+            return new AudioInfo {
+                Language = Language(tags.language), Codec = Codec(t), Layout = Layout(t),
+                Title = (title ?? "").Trim().Replace('\r', ' ').Replace('\n', ' '),
+                Extras = String.Join(" · ", extras), Copy = copy,
+                ActionText = copy ? "Unverändert" : "→ AAC " + target
+            };
+        }
+    }
+
     // Daten für die Vorschau und den Export werden mit denselben Regeln erzeugt.
     public class Plan
     {
@@ -122,6 +291,8 @@ namespace SpurCheck
         public bool[] CopyAudio;
         public int[] Channels;
         public string Summary, Explanation;
+        public string ContainerLabel, VideoLabel, VideoFormat, VideoDetails;
+        public AudioInfo[] AudioInfo;
         internal Track Picture;
         internal Track[] Audio, Subtitles;
         internal int SubtitleCount;
@@ -159,6 +330,10 @@ namespace SpurCheck
             p.IsMatroskaInput = format.Split(',').Contains("matroska");
             double fps=Track.Rate(v.avg_frame_rate);
             if(fps<=0) fps=Track.Rate(v.r_frame_rate);
+            p.ContainerLabel=SourceLabels.Container(m.format,file);
+            p.VideoLabel=SourceLabels.Codec(v);
+            p.VideoFormat=SourceLabels.VideoFormat(v,fps,dv);
+            p.VideoDetails=SourceLabels.VideoDetails(v,p.Duration);
             bool tooLarge = v.width>1920 || v.height>1080;
             bool hdLimit = tooLarge || v.Hdr() || fps>60.01 || (v.codec_name=="hevc" && fps>30.01);
             p.CopyVideo = auto ? !(profile==Profile.AutoHD && hdLimit)
@@ -190,11 +365,13 @@ namespace SpurCheck
                 }
             }
             p.CopyAudio=new bool[a.Length]; p.Channels=new int[a.Length];
+            p.AudioInfo=new AudioInfo[a.Length];
             for(int i=0;i<a.Length;i++) {
                 var t=a[i];
                 bool paid=PaidAudio(t);
                 p.CopyAudio[i]=auto ? !paid : t.SuitableAudio();
                 p.Channels[i]=p.CopyAudio[i] || (auto && new[]{1,2,6,8}.Contains(t.channels)) ? t.channels : 2;
+                p.AudioInfo[i]=SourceLabels.Audio(t,p.CopyAudio[i],Label(p.Channels[i]));
                 bool unsure=auto && !paid && !(new[]{"aac","mp3","flac","mp2","alac","vorbis"}.Contains(t.codec_name)
                     || (t.codec_name??"").StartsWith("pcm_")) || (auto && !paid && (t.channels<1 || t.channels>8));
                 p.Uncertain |= unsure;
@@ -320,9 +497,9 @@ namespace SpurCheck
         public Media Inspect(string name)
         {
             string json = Run(ffprobe, "-v error -protocol_whitelist file -show_entries " +
-                "format=duration,format_name:stream=index,codec_name,codec_type,width,height,pix_fmt,profile,level,field_order," +
-                "color_transfer,color_space,color_primaries,avg_frame_rate,r_frame_rate,channels,sample_rate,bit_rate" +
-                ":stream_tags=language:stream_disposition=attached_pic:stream_side_data=side_data_type,dv_profile,dv_bl_signal_compatibility_id" +
+                "format=duration,format_name:format_tags=major_brand:stream=index,codec_name,codec_type,width,height,pix_fmt,profile,level,field_order," +
+                "color_transfer,color_space,color_primaries,avg_frame_rate,r_frame_rate,channels,channel_layout,sample_rate,bit_rate,bits_per_raw_sample" +
+                ":stream_tags=language,title,handler_name,BPS:stream_disposition=attached_pic,default:stream_side_data=side_data_type,dv_profile,dv_bl_signal_compatibility_id" +
                 " -of json -i " + Quote(Path.GetFullPath(name)), null);
             return new JavaScriptSerializer().Deserialize<Media>(json);
         }

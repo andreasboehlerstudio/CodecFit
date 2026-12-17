@@ -1,38 +1,59 @@
-SpurCheck 1.1 für Windows
-==========================
+CodecFit v1.2.0 für Windows
+===========================
 
-SpurCheck ist ein unabhängiges Hilfsprogramm für lokale Videodateien.
-Es ist kein Produkt von Firecore oder Apple.
+CodecFit prüft lokale Videos für Infuse Free auf dem Apple TV.
+Andreas Böhler entwickelt das Programm unabhängig von Firecore und Apple.
+Du brauchst Windows mit .NET Framework 4.8 sowie FFmpeg und FFprobe.
 
 Erster Versuch
 --------------
-1. Öffne SpurCheck.exe. Wähle unter „Profil“ dein Modell.
-   Voreingestellt ist „Auto · Apple TV 4K“.
-2. Ziehe Videos ins Fenster. SpurCheck prüft die Hauptbildspur, jede
-   Tonspur und die eingebetteten Untertitel. Doppelklick zeigt Details.
-   Mit „30 s testen“ erstellst du auf Wunsch einen Ausschnitt der
-   markierten oder ersten geprüften Datei. Das geht auch bei Videos,
-   für die die Automatik keine Änderungen empfiehlt.
-3. „Ordner öffnen“ zeigt die fertige Datei mit dem Zusatz „ - Test“.
-   Standardmäßig legt SpurCheck den Unterordner „Infuse“ bei der
-   Originaldatei an. Über „Ändern …“ wählst du ein gemeinsames Ziel.
-4. Lege den Test in einem Ordner ab, auf den dein Apple TV zugreifen
-   kann. Spiele ihn direkt in Infuse auf dem Apple TV ab. Wenn du bereits
-   eine Netzwerkfreigabe verwendest, kannst du sie gleich als Ziel wählen.
-5. Stimmen Bild und Ton, klicke auf „Anpassen“. Die Zahl auf dem Button
-   nennt die Anzahl der ausstehenden Exporte. Hat die Automatik keine
-   Änderungen ermittelt, bleibt die Schaltfläche deaktiviert.
+1. Öffne CodecFit.exe. Wähle in der dunklen Seitenleiste links unter
+   „Automatisch“ dein Modell. Voreingestellt ist „Apple TV 4K“.
+   Für ein Apple TV HD wähle „Apple TV HD“.
+2. Klicke in der „Übersicht“ bei der Filmillustration auf
+   „Videos wählen“ oder ziehe Dateien ins Fenster. CodecFit
+   prüft die Hauptbildspur, jede Tonspur und eingebettete Untertitel.
+3. Markiere unten in der Warteschlange eine Datei. Das Eingabeprofil
+   rechts zeigt dir die Formate der Quelle. Dort kannst du auch
+   den Zielordner wählen. Standardmäßig liegt die neue Datei im
+   Unterordner „Infuse“ beim jeweiligen Original.
+4. Mit „30 s testen“ erstellst du einen Ausschnitt der markierten
+   oder ersten geprüften Datei. Das geht auch bei Videos, für die
+   die Automatik keine Änderungen empfiehlt. Die Testdatei erhält den
+   Namenszusatz „ - Test“. Spiele sie direkt in Infuse auf dem Apple TV
+   ab. Eine vorhandene Netzwerkfreigabe kannst du als Ziel wählen.
+5. Stimmen Bild und Ton, klicke auf „Anpassen“. Die Zahl auf der
+   Schaltfläche nennt die Anzahl der ausstehenden Exporte. Hat die
+   Automatik keine Änderungen ermittelt, bleibt die Taste deaktiviert.
 
-Mit der Taste Entf entfernst du markierte Einträge aus der Liste.
+Warteschlange und Zielordner
+----------------------------
+„Neu prüfen“ sowie ein Profilwechsel starten die Analyse erneut und
+setzen den Exportstatus zurück. „Liste leeren“ entfernt alle Einträge
+aus der Warteschlange. Mit der Taste Entf entfernst du die markierten.
 Ein Doppelklick zeigt Ergebnis, Dateipfad oder eine Fehlermeldung.
-Bei mehreren Zielordnern führt „Ordner öffnen“ zur letzten Ausgabe.
+Bei mehreren Zielordnern führt „Öffnen“ zur letzten Ausgabe.
 Bei Namenskonflikten erhält der neue Film eine Nummer wie „(2)“.
 Die Originaldateien bleiben erhalten. Plane Platz für die Kopien ein.
-„Neu prüfen“ sowie ein Profilwechsel setzen die Exportliste zurück.
 
-Welches Profil passt?
----------------------
-Auto · Apple TV 4K
+Eingabeprofil und Tonspuren
+--------------------------
+Das Eingabeprofil nennt Container, Videocodec, Profil, Auflösung und
+Bildrate der gewählten Datei. Die Angabe bleibt auch dann die des
+Originals, wenn du ein anderes Ausgabeprofil auswählst.
+
+Klicke auf „Alle Spurdetails“ oder doppelt auf einen Dateinamen.
+Du siehst alle Tonspuren getrennt nach Sprache, Codec und Kanalzahl.
+Die rechte Spalte zeigt für jede Spur die geplante Änderung. Bei
+vielen Spuren kannst du in der Liste scrollen. Die Reihenfolge
+bleibt erhalten. Fehlende Sprachangaben werden nicht erraten.
+
+Das Fenster kannst du an der dunklen Titelleiste verschieben.
+Ein Doppelklick darauf maximiert es oder stellt die Größe wieder her.
+
+Automatisch
+-----------
+Apple TV 4K
   Die Prüfung auf bekannte Probleme läuft direkt beim Hinzufügen.
   Wenn keine Änderung nötig erscheint, wird die Datei übersprungen.
   Bei unbekannten Formaten empfiehlt das Programm einen Wiedergabetest.
@@ -44,27 +65,27 @@ Auto · Apple TV 4K
   Atmos- und DTS:X-Objekte entfallen. Bestehende Spuren wie AAC, MP3
   und FLAC bleiben unangetastet. 4K und HDR bleiben erhalten. Bei
   erkannten HEVC-Dolby-Vision-Videos mit Profil 8 und geeigneter
-  Basisspur entfernt SpurCheck die Dolby-Vision-Daten aus der Kopie.
+  Basisspur entfernt CodecFit die Dolby-Vision-Daten aus der Kopie.
   Die Basisspur wird dabei nicht neu kodiert.
 
   Eine passende MP4 bleibt bei Ausgabe eine MP4. In den übrigen Fällen
   wird MKV verwendet. Nur bei einer Änderung oder auf Wunsch beim
-  30-Sekunden-Test legt SpurCheck eine neue Datei an.
+  30-Sekunden-Test legt CodecFit eine neue Datei an.
 
-Auto · Apple TV HD
+Apple TV HD
   Für Apple TV HD gelten dieselben Tonregeln. Das Bild wird auf H.264
   bis Full HD in SDR umgestellt, wenn Auflösung, HDR oder Bildrate
   über den vorgesehenen HD-Grenzen liegen. Das betrifft auch
   HEVC-Videos mit mehr als 30 Bildern pro Sekunde.
 
-Manuelle Profile
-----------------
-Die folgenden beiden Profile exportieren alle ausgewählten Dateien.
+Manuell
+-------
+Die folgenden beiden Profile exportieren alle Dateien der Warteschlange.
 Sie eignen sich zum gezielten Ausprobieren bei Wiedergabeproblemen.
 
 MP4 · Full HD
   H.264 in 8 Bit und 4:2:0 bis 1920 × 1080 und 60 Bilder pro Sekunde.
-  Passende H.264-Videos übernimmt SpurCheck ohne neue Bildkodierung.
+  Passende H.264-Videos übernimmt CodecFit ohne neue Bildkodierung.
   Andere Videos kodiert es mit libx264 bei CRF 19, Preset fast. Das kann
   länger dauern und Bildqualität kosten. HDR mit PQ oder HLG wird auf
   SDR abgebildet. Der Farbeindruck kann sich dabei ändern. Gängige
@@ -90,7 +111,7 @@ Ton und Untertitel der manuellen Profile
 
 Grenzen
 -------
-SpurCheck prüft Metadaten und liest die exportierte Datei zur Kontrolle
+CodecFit prüft Metadaten und liest die exportierte Datei zur Kontrolle
 erneut ein. Es hat keine Verbindung zu deinem Apple TV. Die Prüfung
 allein kann weder die Wiedergabe noch die Vollständigkeit jeder Datei
 garantieren. Teste unklare Formate direkt in der Infuse-App.
@@ -104,15 +125,17 @@ durch den Konverter nicht freigeschaltet. Er richtet keine Freigaben ein.
 
 Über das Programm
 -----------------
-Mit „Über“ öffnest du die Angaben zur Entwicklung und zur Version.
+In der Seitenleiste findest du unter „Hilfe“ Tipps zur Bedienung.
+„Über CodecFit“ zeigt die Angaben zur Entwicklung und zur Version.
 „Buy me a coffee“ öffnet die freiwillige Unterstützung per PayPal.Me im
 Standardbrowser. Das Programm selbst löst keine Zahlung aus.
 
 HandBrake-Vorlage
 -----------------
 1. Öffne in HandBrake das Menü „Voreinstellungen“ (Presets).
-2. Wähle die Importfunktion und öffne SpurCheck-HandBrake.json.
-3. Wähle „SpurCheck - Infuse Free MKV 1080p60“ in deinen eigenen Voreinstellungen.
+2. Wähle die Importfunktion und öffne CodecFit-HandBrake.json.
+3. Wähle in deinen eigenen Voreinstellungen das Profil
+   „CodecFit - Infuse Free MKV 1080p60“.
 4. Öffne ein Video und prüfe vor dem Start die ausgewählten Tonspuren,
    Untertitel und den Zielpfad.
 
@@ -121,22 +144,35 @@ AAC, MP3 und FLAC werden nach Möglichkeit unverändert durchgereicht.
 Andere Tonspuren werden zu AAC mit bis zu 5.1 Kanälen. Die Vorlage
 wurde mit HandBrakeCLI 1.11.2 unter Windows geprüft.
 
-HandBrake kodiert das Bild bei jedem Export neu. Nutze SpurCheck,
+HandBrake kodiert das Bild bei jedem Export neu. Nutze CodecFit,
 wenn die Bilddaten unverändert bleiben sollen.
 
 Technik und Quellcode
 ---------------------
-SpurCheck benötigt Windows mit .NET Framework 4.8 sowie FFmpeg und
-FFprobe. Getestet mit FFmpeg 8.1.1 Full Build, libx264 und zscale.
+CodecFit wurde mit FFmpeg 8.1.1 Full Build, libx264 und zscale getestet.
 Das Programm sucht beide Werkzeuge in %LOCALAPPDATA%\ffmpeg\ffmpeg-*\bin
 und im Windows-Suchpfad PATH. Im Fenster „Hilfe“ steht der erkannte
 Pfad. Die Umwandlung erfolgt lokal. Es werden keine Videos hochgeladen.
 
-App.cs enthält die Oberfläche. Engine.cs enthält die Profilregeln.
-Zum Ändern der Vorlage die Dateien entpacken und im Ordner src in
-einer PowerShell auf einem 64-Bit-Windows den folgenden Befehl ausführen.
+Der Quellcode liegt im privaten GitHub-Repository
+https://github.com/andreasboehlerstudio/CodecFit
+Zum Herunterladen musst du bei GitHub mit einem Konto angemeldet sein,
+das Zugriff auf dieses Repository hat.
 
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /optimize+ /target:winexe /r:System.Web.Extensions.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /win32manifest:app.manifest /win32icon:film.ico /out:SpurCheck.exe App.cs Engine.cs
+src\App.cs enthält die Oberfläche, src\Engine.cs die Profilregeln.
+Zum Erstellen der App entpacke den Quellcode und öffne auf einem
+64-Bit-Windows die PowerShell im Projektordner. Führe für den Build
+diesen Befehl aus.
+
+    .\build.ps1
+
+Das Skript bindet die Illustration src\Cinema.jpg in die Anwendung
+ein und erstellt build\CodecFit.exe. Um zusätzlich die automatischen
+Tests auszuführen, verwende stattdessen den folgenden Befehl.
+
+    .\build.ps1 -Test
+
+Die Tests benötigen FFmpeg und FFprobe im Windows-Suchpfad PATH.
 
 Weitere Informationen
 ----------------------

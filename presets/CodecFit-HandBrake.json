@@ -91,7 +91,7 @@
       "PictureWidth": 1920,
       "PresetDescription": "Für Infuse auf Apple TV. Bild in H.264 (RF 19), maximal 1080p60, SDR BT.709. Alle Tonspuren auswählen. AAC, MP3 und FLAC kopieren, andere Tonformate in AAC umwandeln. Untertitel separat im MKV speichern.",
       "PresetDisabled": false,
-      "PresetName": "SpurCheck - Infuse Free MKV 1080p60",
+      "PresetName": "CodecFit - Infuse Free MKV 1080p60",
       "SubtitleAddCC": false,
       "SubtitleAddForeignAudioSearch": false,
       "SubtitleAddForeignAudioSubtitle": false,

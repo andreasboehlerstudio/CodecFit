@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Linq;
 using System.Security.Cryptography;
-using SpurCheck;
+using CodecFit;
 
 class Verify {
     static int checks;
