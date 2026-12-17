@@ -4,7 +4,7 @@ CodecFit prüft unter Windows, welche Spuren deiner Videos für **Infuse Free au
 
 [Öffentliche Produktseite](https://andreasboehlerstudio.github.io/codecfit-downloads/de/) · [Windows-App herunterladen](https://github.com/andreasboehlerstudio/codecfit-downloads/releases/latest/download/CodecFit.exe) · [HandBrake-Vorlage](presets/CodecFit-HandBrake.json) · [Abspieltest](samples/Abspieltest.mp4) · [Anleitung](docs/Anleitung.txt)
 
-Die Produktseite und die drei Downloads liegen im öffentlichen Repository [codecfit-downloads](https://github.com/andreasboehlerstudio/codecfit-downloads). Quellcode, Buildskript und Tests liegen in diesem privaten Projekt-Repository.
+Quellcode, Buildskript und Tests stehen unter der [MIT-Lizenz](LICENSE). Die Produktseite und die Downloads liegen im Repository [codecfit-downloads](https://github.com/andreasboehlerstudio/codecfit-downloads).
 
 ![CodecFit mit Profilauswahl links, Eingabeprofil rechts und der Warteschlange unten](docs/CodecFit.png)
 

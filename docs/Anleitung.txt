@@ -154,10 +154,8 @@ Das Programm sucht beide Werkzeuge in %LOCALAPPDATA%\ffmpeg\ffmpeg-*\bin
 und im Windows-Suchpfad PATH. Im Fenster „Hilfe“ steht der erkannte
 Pfad. Die Umwandlung erfolgt lokal. Es werden keine Videos hochgeladen.
 
-Der Quellcode liegt im privaten GitHub-Repository
+Der Quellcode steht unter der MIT-Lizenz und liegt auf GitHub.
 https://github.com/andreasboehlerstudio/CodecFit
-Zum Herunterladen musst du bei GitHub mit einem Konto angemeldet sein,
-das Zugriff auf dieses Repository hat.
 
 src\App.cs enthält die Oberfläche, src\Engine.cs die Profilregeln.
 Zum Erstellen der App entpacke den Quellcode und öffne auf einem
