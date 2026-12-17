@@ -14,7 +14,7 @@ I developed CodecFit for people who use Infuse Free on Apple TV and have local f
 
 CodecFit shows the input video profile and every audio track before export. For example, it can convert a German AC-3 5.1 track to AAC 5.1, copy an existing English AAC track, and keep the original 4K picture. The tracks stay selectable, and the original file stays in place. There’s also a 30-second test export to check playback on your own Apple TV.
 
-CodecFit runs on Windows and uses FFmpeg and FFprobe locally. There are screenshots, a short setup guide and the free download on [GitHub Pages](https://andreasboehlerstudio.github.io/codecfit-downloads/).
+CodecFit runs on Windows and uses FFmpeg and FFprobe locally. I used OpenAI Codex to help write and test the app and ImageGen for the illustration in the interface. There are screenshots, a short setup guide and the free download on [GitHub Pages](https://andreasboehlerstudio.github.io/codecfit-downloads/).
 
 I’d appreciate reports with the Apple TV model, Infuse version and input codecs, particularly for files with multiple languages.
 
