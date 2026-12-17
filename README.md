@@ -2,9 +2,9 @@
 
 CodecFit prüft unter Windows, welche Spuren deiner Videos für **Infuse Free auf dem Apple TV** angepasst werden sollten. Bei einem 4K-Film mit deutschem Dolby-Ton und englischem AAC-Ton kann CodecFit beispielsweise nur die deutsche Tonspur in AAC umwandeln. Das 4K-Bild und der englische Ton bleiben unverändert. Passt die gesamte Datei voraussichtlich schon, legt die Automatik keine Kopie an.
 
-[Windows-App herunterladen](https://github.com/andreasboehlerstudio/CodecFit/releases/latest/download/CodecFit.exe) · [HandBrake-Vorlage](presets/CodecFit-HandBrake.json) · [Abspieltest](samples/Abspieltest.mp4) · [Anleitung](docs/Anleitung.txt)
+[Öffentliche Produktseite](https://andreasboehlerstudio.github.io/codecfit-downloads/de/) · [Windows-App herunterladen](https://github.com/andreasboehlerstudio/codecfit-downloads/releases/latest/download/CodecFit.exe) · [HandBrake-Vorlage](presets/CodecFit-HandBrake.json) · [Abspieltest](samples/Abspieltest.mp4) · [Anleitung](docs/Anleitung.txt)
 
-Für die Downloads brauchst du Zugriff auf das private GitHub-Repository [andreasboehlerstudio/CodecFit](https://github.com/andreasboehlerstudio/CodecFit).
+Die Produktseite und die drei Downloads liegen im öffentlichen Repository [codecfit-downloads](https://github.com/andreasboehlerstudio/codecfit-downloads). Quellcode, Buildskript und Tests liegen in diesem privaten Projekt-Repository.
 
 ![CodecFit mit Profilauswahl links, Eingabeprofil rechts und der Warteschlange unten](docs/CodecFit.png)
 
